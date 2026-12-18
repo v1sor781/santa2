@@ -888,9 +888,12 @@ input:focus{border-color:#f04769}
       p.vz=(p.vz+az*(.72+e*.45)*dt)*Math.exp(-.48*dt);
       p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
 
-      // Keep the cloud inside the volume with a soft inward force, not wall-following.
+      // Keep flakes inside the globe. At the lower side, do not push them
+      // back upward: let them settle against the bottom instead of bouncing.
       var d=Math.hypot(p.x,p.y,p.z);
-      if(d>.70){
+      var screenVertical=dot(pos,shakeUp);
+      var onBottom=screenVertical<-.30;
+      if(d>.70&&!onBottom){
         var excess=d-.70,force=Math.min(5,excess*12);
         p.vx-=p.x/d*force*dt;p.vy-=p.y/d*force*dt;p.vz-=p.z/d*force*dt;
       }
@@ -898,8 +901,18 @@ input:focus{border-color:#f04769}
       if(d>.91){
         var nx=p.x/d,ny=p.y/d,nz=p.z/d;
         var outward=p.vx*nx+p.vy*ny+p.vz*nz;
-        if(outward>0){p.vx-=1.9*outward*nx;p.vy-=1.9*outward*ny;p.vz-=1.9*outward*nz}
+        if(outward>0&&!onBottom){
+          p.vx-=1.9*outward*nx;p.vy-=1.9*outward*ny;p.vz-=1.9*outward*nz;
+        }
+        // Position is still bounded, but bottom contact has no rebound.
         var scale=.905/d;p.x*=scale;p.y*=scale;p.z*=scale;
+        if(onBottom){
+          var inward=p.vx*nx+p.vy*ny+p.vz*nz;
+          if(inward<0){
+            p.vx-=inward*nx;p.vy-=inward*ny;p.vz-=inward*nz;
+          }
+          p.vx*=.985;p.vy*=.985;p.vz*=.985;
+        }
       }
     }
     energy*=Math.exp(-.85*dt);
