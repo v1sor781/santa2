@@ -819,14 +819,15 @@ input:focus{border-color:#f04769}
       // assigned once. Nearby flakes react together, then separate turbulently.
       if(shakeTime>0){
         var st=shakeTime,env=Math.min(1,st*3.2)*Math.exp(-st*1.05)*shakePower;
-        var wave=Math.sin(st*25+shakeSeed),wave2=Math.sin(st*17+shakeSeed*1.7);
-        var sx=wave*2.9+wave2*.9,sy=Math.cos(st*21+shakeSeed*.8)*2.5;
-        var sz=Math.sin(st*19+shakeSeed*2.1)*2.7;
-        var swirl=cross({x:sx,y:sy,z:sz},pos);
-        var local=Math.sin(p.phase+pos.x*8+pos.y*5+st*13);
-        ax+=(sx+swirl.x*1.7+local*.9)*env;
-        ay+=(sy+swirl.y*1.7+Math.cos(p.phase+pos.z*7-st*11)*.9)*env;
-        az+=(sz+swirl.z*1.7+local*.8)*env;
+        var wave=Math.sin(st*20+shakeSeed),wave2=Math.sin(st*13+shakeSeed*1.7);
+        // Main impulse is UP. Sideways motion is only a small turbulent spread,
+        // so flakes rise through the globe instead of being fired into its glass.
+        var sx=wave*.42+wave2*.18,sz=Math.sin(st*16+shakeSeed*2.1)*.42;
+        var swirl=cross({x:sx,y:0,z:sz},pos);
+        var local=Math.sin(p.phase+pos.x*8+pos.z*5+st*13);
+        ax+=(sx+swirl.x*.42+local*.18)*env;
+        ay+=(3.8+Math.sin(st*18+p.phase)*.42+Math.cos(p.phase+pos.z*7-st*11)*.18)*env;
+        az+=(sz+swirl.z*.42+local*.16)*env;
       }
       // Gentle settling and drag after the initial burst.
       ay-=.045;
@@ -863,8 +864,11 @@ input:focus{border-color:#f04769}
     energy=Math.min(2.4,energy+1.15*strength);
     for(var i=0;i<particles.length;i++){
       var p=particles[i],q=randomPoint();
-      var kick=rand(.18,.48)*strength;
-      p.vx+=q.x*kick;p.vy+=q.y*kick;p.vz+=q.z*kick;
+      var kick=rand(.08,.2)*strength;
+      // Give every flake a clear upward toss; random motion is mostly lateral.
+      p.vx+=q.x*kick;
+      p.vy+=rand(.72,1.18)*strength;
+      p.vz+=q.z*kick;
     }
     btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');wake();
   }
