@@ -763,20 +763,39 @@ input:focus{border-color:#f04769}
   }
   function drawCabin(){
     ctx.save();
+    // Snowy ground at the bottom of the globe; the cabin rests on this mound.
+    var ground=ctx.createRadialGradient(50,84,2,50,87,27);
+    ground.addColorStop(0,'rgba(255,255,255,.98)');
+    ground.addColorStop(.72,'rgba(226,240,255,.94)');
+    ground.addColorStop(1,'rgba(170,205,238,.18)');
+    ctx.fillStyle=ground;
+    ctx.beginPath();ctx.ellipse(50,87,25,6.5,0,0,Math.PI*2);ctx.fill();
+
     ctx.shadowColor='rgba(8,18,35,.42)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;
-    ctx.fillStyle='#8c3540';ctx.fillRect(39,51,22,18);
+    ctx.fillStyle='#8c3540';ctx.fillRect(39,68,22,18);
     ctx.shadowColor='transparent';
-    ctx.fillStyle='#c45a58';ctx.fillRect(41,53,18,15);
-    ctx.fillStyle='#57313a';ctx.fillRect(48,58,5,11);
-    ctx.fillStyle='#f6dca5';ctx.fillRect(42,56,4,4);ctx.fillRect(55,56,4,4);
-    ctx.fillStyle='rgba(255,235,174,.85)';ctx.fillRect(43,57,2,2);ctx.fillRect(56,57,2,2);
-    ctx.fillStyle='#66333b';ctx.beginPath();ctx.moveTo(35,53);ctx.lineTo(50,41);ctx.lineTo(65,53);ctx.lineTo(62,55);ctx.lineTo(50,45);ctx.lineTo(38,55);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#8b4547';ctx.fillRect(57,43,4,8);
-    ctx.fillStyle='#f3f8ff';ctx.beginPath();ctx.moveTo(33,52);ctx.quadraticCurveTo(37,49,41,48);ctx.lineTo(49,41);ctx.quadraticCurveTo(51,40,53,42);ctx.lineTo(66,52);ctx.quadraticCurveTo(63,54,60,52);ctx.lineTo(50,45);ctx.lineTo(39,54);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#c45a58';ctx.fillRect(41,70,18,15);
+    ctx.fillStyle='#57313a';ctx.fillRect(48,75,5,11);
+    ctx.fillStyle='#f6dca5';ctx.fillRect(42,73,4,4);ctx.fillRect(55,73,4,4);
+    ctx.fillStyle='rgba(255,235,174,.85)';ctx.fillRect(43,74,2,2);ctx.fillRect(56,74,2,2);
+    ctx.fillStyle='#66333b';ctx.beginPath();
+    ctx.moveTo(35,70);ctx.lineTo(50,58);ctx.lineTo(65,70);
+    ctx.lineTo(62,72);ctx.lineTo(50,62);ctx.lineTo(38,72);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#8b4547';ctx.fillRect(57,60,4,8);
+    ctx.fillStyle='#f3f8ff';ctx.beginPath();
+    ctx.moveTo(33,69);ctx.quadraticCurveTo(37,66,41,65);
+    ctx.lineTo(49,58);ctx.quadraticCurveTo(51,57,53,59);
+    ctx.lineTo(66,69);ctx.quadraticCurveTo(63,71,60,69);
+    ctx.lineTo(50,62);ctx.lineTo(39,71);ctx.closePath();ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.95)';
-    [[38,51,2.1],[43,47,1.7],[49,43,2],[56,47,1.7],[62,51,2.1]].forEach(function(a){ctx.beginPath();ctx.arc(a[0],a[1],a[2],0,Math.PI*2);ctx.fill()});
-    ctx.fillStyle='#c52f4b';ctx.fillRect(33,65,8,6);ctx.fillStyle='#f4d68c';ctx.fillRect(36,65,1.5,6);ctx.fillRect(33,67,8,1);
-    ctx.fillStyle='#2e9b79';ctx.fillRect(59,64,8,7);ctx.fillStyle='#f5d98d';ctx.fillRect(62,64,1.5,7);ctx.fillRect(59,67,8,1);
+    [[38,68,2.1],[43,64,1.7],[49,60,2],[56,64,1.7],[62,68,2.1]].forEach(function(a){
+      ctx.beginPath();ctx.arc(a[0],a[1],a[2],0,Math.PI*2);ctx.fill()
+    });
+    // Presents stand on the snow beside the house.
+    ctx.fillStyle='#c52f4b';ctx.fillRect(33,81,8,6);
+    ctx.fillStyle='#f4d68c';ctx.fillRect(36,81,1.5,6);ctx.fillRect(33,83,8,1);
+    ctx.fillStyle='#2e9b79';ctx.fillRect(59,80,8,7);
+    ctx.fillStyle='#f5d98d';ctx.fillRect(62,80,1.5,7);ctx.fillRect(59,83,8,1);
     ctx.restore();
   }
 
