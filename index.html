@@ -429,7 +429,7 @@ input:focus{border-color:#f04769}
   $('draw').addEventListener('click',draw);
   $('test').addEventListener('change',renderPairs);
   $('go').addEventListener('click',show);
-  var cin=$('code'),hintEl=$('hint1'),HDEF='Код прислал организатор: 5 букв и цифр';
+  var cin=$('code'),hintEl=$('hint1'),HDEF='Код прислал организатор: 5 цифр';
   function setHint(t,cls){
     hintEl.className='hint1'+(cls?' '+cls:'');hintEl.textContent=t;
     void hintEl.offsetWidth;hintEl.classList.add('tick');
@@ -442,7 +442,7 @@ input:focus{border-color:#f04769}
   }
   function plural(n){return n===1?'символ':'символа'}
   cin.addEventListener('input',function(){
-    var v=cin.value.replace(/[^0-9a-zA-Z]/g,'').slice(0,5);
+    var v=cin.value.replace(/[^0-9]/g,'').slice(0,5);
     if(cin.value!==v)cin.value=v;
     cin.classList.remove('bad','good');
     boxes(v.length);
@@ -451,7 +451,7 @@ input:focus{border-color:#f04769}
       setHint(v.length?'Ещё '+(5-v.length)+' '+plural(5-v.length):'Введи пятизначный код');
     }else show();
   });
-  cin.addEventListener('focus',function(){if(!cin.value)setHint('Вводи буквы и цифры, регистр не важен')});
+  cin.addEventListener('focus',function(){if(!cin.value)setHint('Введи пятизначный код')});
   cin.addEventListener('blur',function(){if(!cin.value)setHint(HDEF)});
   cin.addEventListener('paste',function(e){
     var t=(e.clipboardData||window.clipboardData).getData('text')||'';
