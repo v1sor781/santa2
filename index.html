@@ -798,6 +798,8 @@ input:focus{border-color:#f04769}
   function tick(ts){
     var dt=Math.min(.022,Math.max(0,(ts-last)/1000));last=ts;clock+=dt;
     var e=Math.min(2.4,energy),t=clock;
+    // Use the camera's screen-up vector so the impulse is visibly upward.
+    var shakeUp=cameraBasis(ts).up;
     // Three non-parallel vortices exchange momentum through the whole volume.
     var a1=norm({x:.72+Math.sin(t*.37)*.18,y:.34+Math.cos(t*.29)*.2,z:.58+Math.sin(t*.23)*.16});
     var a2=norm({x:-.48+Math.cos(t*.31)*.2,y:.81+Math.sin(t*.19)*.14,z:.39+Math.cos(t*.27)*.18});
@@ -815,22 +817,17 @@ input:focus{border-color:#f04769}
       var radial=norm(pos),breath=Math.sin(t*2.3+p.phase+pos.z*4)*.16;
       ax+=radial.x*breath;ay+=radial.y*breath;az+=radial.z*breath;
 
-      // A shake is a sequence of real acceleration pulses, not random velocity
-      // assigned once. Nearby flakes react together, then separate turbulently.
+      // During a shake, override the circular flow with a strong impulse
+      // along the camera's actual screen-up axis. Only tiny turbulence remains.
       if(shakeTime>0){
-        var st=shakeTime,env=Math.min(1,st*3.2)*Math.exp(-st*1.05)*shakePower;
-        var wave=Math.sin(st*20+shakeSeed),wave2=Math.sin(st*13+shakeSeed*1.7);
-        // Main impulse is UP. Sideways motion is only a small turbulent spread,
-        // so flakes rise through the globe instead of being fired into its glass.
-        var sx=wave*.42+wave2*.18,sz=Math.sin(st*16+shakeSeed*2.1)*.42;
-        var swirl=cross({x:sx,y:0,z:sz},pos);
-        var local=Math.sin(p.phase+pos.x*8+pos.z*5+st*13);
-        ax+=(sx+swirl.x*.42+local*.18)*env;
-        ay+=(3.8+Math.sin(st*18+p.phase)*.42+Math.cos(p.phase+pos.z*7-st*11)*.18)*env;
-        az+=(sz+swirl.z*.42+local*.16)*env;
+        var st=shakeTime,env=Math.min(1,st*4)*Math.exp(-st*.72)*shakePower;
+        var flutter=Math.sin(st*23+p.phase)*.10;
+        ax=shakeUp.x*7.2*env+flutter;
+        ay=shakeUp.y*7.2*env;
+        az=shakeUp.z*7.2*env-flutter*.35;
       }
-      // Gentle settling and drag after the initial burst.
-      ay-=.045;
+      // Gravity acts opposite screen-up, so flakes rise, slow, then fall.
+      ax-=shakeUp.x*.055;ay-=shakeUp.y*.055;az-=shakeUp.z*.055;
       p.vx=(p.vx+ax*(.72+e*.45)*dt)*Math.exp(-.48*dt);
       p.vy=(p.vy+ay*(.72+e*.45)*dt)*Math.exp(-.48*dt);
       p.vz=(p.vz+az*(.72+e*.45)*dt)*Math.exp(-.48*dt);
@@ -862,13 +859,15 @@ input:focus{border-color:#f04769}
     shakeTime=1.65;shakePower=Math.min(2,shakePower+strength);
     shakeSeed=Math.random()*30;
     energy=Math.min(2.4,energy+1.15*strength);
+    var up=cameraBasis(performance.now()).up;
     for(var i=0;i<particles.length;i++){
       var p=particles[i],q=randomPoint();
-      var kick=rand(.08,.2)*strength;
-      // Give every flake a clear upward toss; random motion is mostly lateral.
-      p.vx+=q.x*kick;
-      p.vy+=rand(.72,1.18)*strength;
-      p.vz+=q.z*kick;
+      // Replace old circular velocity: all flakes are launched screen-up.
+      // A small random component prevents a rigid, synchronized column.
+      var kick=rand(-.10,.10)*strength;
+      p.vx=up.x*rand(1.7,2.25)*strength+q.x*kick;
+      p.vy=up.y*rand(1.7,2.25)*strength+q.y*kick;
+      p.vz=up.z*rand(1.7,2.25)*strength+q.z*kick;
     }
     btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');wake();
   }
