@@ -284,7 +284,7 @@ input:focus{border-color:#f04769}
   }
   function decode(s){
     s=(s||'').trim();
-    if(!/^\\d{5}$/.test(s))return null;
+    if(!/^\d{5}$/.test(s))return null;
     var g=parseInt(s.slice(0,2),10),r=parseInt(s.slice(2,4),10),check=Number(s[4]);
     if(check!==(g*7+r*3+1)%10||g>=ALL.length||r>=ALL.length||g===r)return null;
     return {g:g,r:r};
@@ -455,7 +455,7 @@ input:focus{border-color:#f04769}
   cin.addEventListener('blur',function(){if(!cin.value)setHint(HDEF)});
   cin.addEventListener('paste',function(e){
     var t=(e.clipboardData||window.clipboardData).getData('text')||'';
-    var mt=/код:\s*([0-9a-zA-Z]{5})/i.exec(t)||/#([0-9a-zA-Z]{5})\b/.exec(t);
+    var mt=/код:\s*(\d{5})/i.exec(t)||/#(\d{5})\b/.exec(t);
     if(mt){e.preventDefault();cin.value=mt[1];cin.dispatchEvent(new Event('input'))}
   });
   cin.addEventListener('keydown',function(e){if(e.key==='Enter')show()});
@@ -493,7 +493,7 @@ input:focus{border-color:#f04769}
       var r=parseRosterToken(parts[1]);
       if(r){ALL=r;saveRoster();renderNames()}
     }
-    if(/^\\d{5}$/.test(code)){tab(1);$('code').value=code;boxes(5);show()}
+    if(/^\d{5}$/.test(code)){tab(1);$('code').value=code;boxes(5);show()}
   }
   window.addEventListener('hashchange',fromHash);
   var PH=window.innerHeight;
